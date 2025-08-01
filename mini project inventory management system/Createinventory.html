@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(background.jpg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        .container {
+            flex: 1;
+            padding: 20px;
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .button {
+            margin-left: 35px;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="file"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        .inventory-list {
+            margin-top: 30px;
+        }
+
+        .inventory-item {
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .inventory-item img {
+            max-width: 100px;
+            margin-right: 15px;
+        }
+
+        .inventory-item div {
+            flex-grow: 1;
+        }
+
+        .inventory-item button {
+            margin-left: 10px;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Create Inventory Item</h1>
+    </header>
+
+    <div class="container">
+        <h2>Enter Inventory Details</h2>
+        <form id="createInventoryForm">
+            <div class="form-group">
+                <label for="itemName">Item Name:</label>
+                <input type="text" id="itemName" placeholder="Enter item name" required>
+            </div>
+            <div class="form-group">
+                <label for="itemDescription">Description:</label>
+                <textarea id="itemDescription" rows="4" placeholder="Enter item description" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="itemQuantity">Quantity:</label>
+                <input type="number" id="itemQuantity" placeholder="Enter item quantity" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="itemPrice">Price (INR):</label>
+                <input type="number" id="itemPrice" placeholder="Enter item price" min="0" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="itemImage">Upload Image:</label>
+                <input type="file" id="itemImage" accept="image/*">
+                <div id="imagePreviewContainer"></div> <!-- Image preview container -->
+            </div>
+            <button type="submit">Create Inventory</button>
+        </form>
+        <a href="index.html"><button class="button">Home</button></a>
+
+        <div class="inventory-list">
+            <h2>Created Inventory Items</h2>
+            <div id="inventoryItems"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Inventory Management &copy; 2024</p>
+    </footer>
+    <script>
+        const LOCAL_STORAGE_INVENTORY_KEY = "inventory";
+        let editingIndex = -1; // Track editing index (-1 means no edit mode)
+
+        // Load inventory from local storage
+        function loadInventory() {
+            const inventoryData = localStorage.getItem(LOCAL_STORAGE_INVENTORY_KEY);
+            return inventoryData ? JSON.parse(inventoryData) : [];
+        }
+
+        // Save inventory to local storage
+        function saveInventory(inventory) {
+            localStorage.setItem(LOCAL_STORAGE_INVENTORY_KEY, JSON.stringify(inventory));
+        }
+
+        // Generate unique ID for each inventory item
+        function generateInventoryId() {
+            const inventory = loadInventory();
+            const existingIds = inventory.map(item => item.id); // Extract existing IDs
+            let idNumber = 1;
+
+            // Find the next available ID
+            while (existingIds.includes(`IVN${idNumber.toString().padStart(3, "0")}`)) {
+                idNumber++; // Increment until a unique ID is found
+            }
+
+            return `IVN${idNumber.toString().padStart(3, "0")}`; // Format as IVN001, IVN002, etc.
+        }
+
+
+        // Utility function for Base64 conversion
+        function getBase64(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                callback(reader.result);
+            };
+            reader.onerror = function (error) {
+                console.error("Error converting file to Base64:", error);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Function to handle form submission
+        document.getElementById("createInventoryForm").addEventListener("submit", function (event) {
+            event.preventDefault(); // Prevent form submission
+
+            // Get form data
+            const itemName = document.getElementById("itemName").value;
+            const itemDescription = document.getElementById("itemDescription").value;
+            const itemQuantity = document.getElementById("itemQuantity").value;
+            const itemPrice = document.getElementById("itemPrice").value;
+            const itemImage = document.getElementById("itemImage").files[0];
+
+            // Basic validation
+            if (!itemName || !itemDescription || !itemQuantity || !itemPrice) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+
+            const inventory = loadInventory();
+
+            // Base64 encoding for image
+            const processInventoryItem = (imageBase64 = null) => {
+                if (editingIndex === -1) {
+                    // Create new inventory item
+                    const uniqueId = generateInventoryId();
+                    const newItem = {
+                        id: uniqueId,
+                        name: itemName,
+                        description: itemDescription,
+                        quantity: parseInt(itemQuantity, 10),
+                        price: parseFloat(itemPrice),
+                        image: imageBase64
+                    };
+
+                    inventory.push(newItem);
+                    alert(`Inventory item ${uniqueId} created successfully!`);
+                } else {
+                    // Update existing inventory item
+                    const itemToUpdate = inventory[editingIndex];
+                    itemToUpdate.name = itemName;
+                    itemToUpdate.description = itemDescription;
+                    itemToUpdate.quantity = parseInt(itemQuantity, 10);
+                    itemToUpdate.price = parseFloat(itemPrice);
+                    if (imageBase64) {
+                        itemToUpdate.image = imageBase64;
+                    }
+                    alert(`Inventory item ${itemToUpdate.id} updated successfully!`);
+                    editingIndex = -1; // Reset edit mode
+                }
+
+                saveInventory(inventory);
+                displayInventoryItems();
+                resetForm();
+            };
+
+            // Process the image if provided, otherwise proceed without image
+            if (itemImage) {
+                getBase64(itemImage, processInventoryItem);
+            } else {
+                processInventoryItem();
+            }
+        });
+
+        // Display inventory items
+        function displayInventoryItems() {
+            const inventoryItemsDiv = document.getElementById("inventoryItems");
+            inventoryItemsDiv.innerHTML = ""; // Clear the current list
+            const inventory = loadInventory();
+
+            inventory.forEach((item, index) => {
+                const itemDiv = document.createElement("div");
+                itemDiv.classList.add("inventory-item");
+
+                itemDiv.innerHTML = `
+                    ${item.image ? `<img src="${item.image}" alt="${item.name}">` : ""}
+                    <div>
+                        <strong>ID:</strong> ${item.id}<br>
+                        <strong>Name:</strong> ${item.name}<br>
+                        <strong>Description:</strong> ${item.description}<br>
+                        <strong>Quantity:</strong> ${item.quantity}<br>
+                        <strong>Price:</strong> ${item.price.toFixed(2)}
+                    </div>
+                    <button onclick="editInventoryItem(${index})">Edit</button>
+                    <button onclick="deleteInventoryItem('${item.id}')">Delete</button>
+                `;
+                inventoryItemsDiv.appendChild(itemDiv);
+            });
+        }
+
+        // Edit an inventory item
+        function editInventoryItem(index) {
+            const inventory = loadInventory();
+            const item = inventory[index];
+            editingIndex = index;
+
+            document.getElementById("itemName").value = item.name;
+            document.getElementById("itemDescription").value = item.description;
+            document.getElementById("itemQuantity").value = item.quantity;
+            document.getElementById("itemPrice").value = item.price;
+
+            // Display existing image
+            const imagePreviewContainer = document.getElementById("imagePreviewContainer");
+            imagePreviewContainer.innerHTML = item.image
+                ? `<img src="${item.image}" alt="Item Image" style="max-width: 100px; margin-top: 10px;">`
+                : "";
+
+            // Change button to "Update Inventory" with yellow color
+            const submitButton = document.querySelector("#createInventoryForm button[type='submit']");
+            submitButton.textContent = "Update Inventory";
+            submitButton.style.backgroundColor = "yellow";
+            submitButton.style.color = "black";
+        }
+
+        // Delete an inventory item
+        function deleteInventoryItem(id) {
+            if (confirm("Are you sure you want to delete this item?")) {
+                let inventory = loadInventory();
+                inventory = inventory.filter(item => item.id !== id);
+                saveInventory(inventory);
+                displayInventoryItems();
+            }
+        }
+
+        // Reset form to initial state
+        function resetForm() {
+            document.getElementById("createInventoryForm").reset();
+            document.getElementById("imagePreviewContainer").innerHTML = "";
+            const submitButton = document.querySelector("#createInventoryForm button[type='submit']");
+            submitButton.textContent = "Create Inventory";
+            submitButton.style.backgroundColor = "#28a745";
+            submitButton.style.color = "white";
+        }
+
+        // Initialize the page
+        document.addEventListener("DOMContentLoaded", () => {
+            displayInventoryItems();
+        });
+
+        // Display preview of uploaded image
+        document.getElementById("itemImage").addEventListener("change", function () {
+            const file = this.files[0];
+            const imagePreviewContainer = document.getElementById("imagePreviewContainer");
+
+            if (file) {
+                getBase64(file, (base64Image) => {
+                    imagePreviewContainer.innerHTML = `<img src="${base64Image}" alt="Preview Image" style="max-width: 100px; margin-top: 10px;">`;
+                });
+            } else {
+                imagePreviewContainer.innerHTML = ""; // Clear the preview if no file is selected
+            }
+        });
+    </script>
+</body>
+
+</html>

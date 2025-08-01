@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(background.jpg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .button:hover {
+            background-color: #0069d9;
+        }
+
+        .view-button {
+            background-color: #28a745;
+        }
+
+        .view-button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Order History</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Order Date</th>
+                    <th>Total Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="order-history">
+                <!-- Dynamically loaded order history will appear here -->
+            </tbody>
+        </table>
+
+        <a href="index.html" class="button">Return to Home</a>
+    </div>
+
+    <script>
+        const LOCAL_STORAGE_ORDERS_KEY = "orders";
+
+        // Fetch orders from local storage
+        function getOrders() {
+            return JSON.parse(localStorage.getItem(LOCAL_STORAGE_ORDERS_KEY) || "[]");
+        }
+
+        // Render the order history table
+        function renderOrderHistory() {
+            const orders = getOrders();
+            const orderHistoryContainer = document.getElementById("order-history");
+
+            if (orders.length === 0) {
+                orderHistoryContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center;">No orders found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            orders.forEach(order => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${order.date}</td>
+                    <td>${order.total.toFixed(2)}</td>
+                    <td>
+                        <a href="ordered.html?id=${order.id}" class="button view-button">View Details</a>
+                    </td>
+                `;
+                orderHistoryContainer.appendChild(row);
+            });
+        }
+
+        // Initialize order history rendering
+        document.addEventListener("DOMContentLoaded", renderOrderHistory);
+    </script>
+</body>
+
+</html>

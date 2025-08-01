@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(background.jpg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background-color: #218838;
+        }
+
+        .remove-button {
+            background-color: #dc3545;
+        }
+
+        .remove-button:hover {
+            background-color: #c82333;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        .checkout {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Your Shopping Cart</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="cart-items">
+                <!-- Dynamically loaded cart items will go here -->
+            </tbody>
+        </table>
+        <div class="total">Total: 0.00</div>
+        <div class="checkout">
+            <a href="checkout.html"><button class="button">Proceed to Checkout</button></a>
+        </div>
+    </div>
+
+    <script>
+        // Fetch cart data from local storage
+        function getCartData() {
+            return JSON.parse(localStorage.getItem("cart") || "[]");
+        }
+
+        // Save updated cart data back to local storage
+        function saveCartData(cart) {
+            localStorage.setItem("cart", JSON.stringify(cart));
+        }
+
+        // Render the cart items
+        function renderCart() {
+            const cart = getCartData();
+            const cartItemsContainer = document.getElementById("cart-items");
+            const totalContainer = document.querySelector(".total");
+            cartItemsContainer.innerHTML = ""; // Clear existing items
+
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const price = parseFloat(item.price) || 0; // Ensure price is a valid number
+                const subtotal = price * item.quantity;
+                total += subtotal;
+
+                // Create table row
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${item.itemName}</td>
+                    <td>${price.toFixed(2)}</td>
+                    <td>
+                        <input type="number" value="${item.quantity}" min="1" style="width: 50px;" data-index="${index}">
+                    </td>
+                    <td>${subtotal.toFixed(2)}</td>
+                    <td>
+                        <button class="button remove-button" data-index="${index}">Remove</button>
+                    </td>
+                `;
+
+                cartItemsContainer.appendChild(row);
+            });
+
+            totalContainer.textContent = `Total: ${total.toFixed(2)}`;
+
+            // Attach event listeners to quantity inputs and remove buttons
+            attachEventListeners();
+        }
+
+        // Update quantity of an item
+        function updateQuantity(index, newQuantity) {
+            const cart = getCartData();
+            cart[index].quantity = newQuantity;
+            saveCartData(cart);
+            renderCart(); // Re-render the cart
+        }
+
+        // Remove an item from the cart
+        function removeItem(index) {
+            const cart = getCartData();
+            cart.splice(index, 1); // Remove the item
+            saveCartData(cart);
+            renderCart(); // Re-render the cart
+        }
+
+        // Attach event listeners to dynamically generated elements
+        function attachEventListeners() {
+            // Quantity inputs
+            const quantityInputs = document.querySelectorAll('input[type="number"]');
+            quantityInputs.forEach(input => {
+                input.addEventListener("change", (event) => {
+                    const index = parseInt(event.target.getAttribute("data-index"));
+                    const newQuantity = parseInt(event.target.value);
+                    updateQuantity(index, newQuantity);
+                });
+            });
+
+            // Remove buttons
+            const removeButtons = document.querySelectorAll(".remove-button");
+            removeButtons.forEach(button => {
+                button.addEventListener("click", (event) => {
+                    const index = parseInt(event.target.getAttribute("data-index"));
+                    removeItem(index);
+                });
+            });
+        }
+
+        // Initialize cart rendering on page load
+        document.addEventListener("DOMContentLoaded", renderCart);
+    </script>
+</body>
+
+</html>

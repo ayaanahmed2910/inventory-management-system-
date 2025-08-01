@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url("background.jpg");
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        .container {
+            flex: 1;
+            padding: 20px;
+            min-width: 800px;
+            max-height: 600px;
+            margin: 18px auto;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group select,
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        /* Bill Output Styles */
+        .bill-output {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        /* Back and Home Button Styles */
+        .back-button,
+        .home-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-button:hover,
+        .home-button:hover {
+            background-color: #0056b3;
+        }
+
+        .main-btn {
+            display: flex;
+            justify-content: space-evenly;
+        }
+
+        .other-btn {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .invoice {
+            border: 2px solid #333;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #fff;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .invoice h3 {
+            text-align: center;
+        }
+
+        .invoice p {
+            margin: 5px 0;
+        }
+
+        .invoice .total {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Print Button */
+        .print-button {
+            background-color: #17a2b8;
+        }
+
+        .print-button:hover {
+            background-color: #138496;
+        }
+
+        /* Share Button */
+        .share-button {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .share-button:hover {
+            background-color: #e0a800;
+        }
+
+        .show-msg {
+            font-size: 15px;
+            font-weight: bold;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            text-align: center;
+            margin: 5px auto;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Billing Page</h1>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <h2>Generate Bill</h2>
+        <div class="form-group">
+            <label for="itemSelect">Select Item:</label>
+            <select id="itemSelect" onchange="updatePrice()">
+                <option value="">Select an item</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="itemPrice">Price:</label>
+            <input type="number" id="itemPrice" placeholder="Item Price" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="itemQuantity">Quantity:</label>
+            <input type="number" id="itemQuantity" placeholder="Enter quantity" min="1">
+        </div>
+
+        <!-- Bill Output -->
+        <div class="invoice" id="invoice">
+            <h3>Invoice</h3>
+            <p><strong>Item:</strong> <span id="invoiceItem"></span></p>
+            <p><strong>Description:</strong> <span id="invoiceDescription"></span></p>
+            <p><strong>Quantity:</strong> <span id="invoiceQuantity"></span></p>
+            <p class="total">Total Price: INR <span id="invoiceTotal"></span></p>
+        </div>
+
+        <div class="main-btn">
+            <button id="generateBillButton">Generate Bill</button>
+            <button class="print-button" onclick="printInvoice()">Print Invoice</button>
+            <button class="share-button" onclick="shareInvoice()">Share Invoice</button>
+        </div>
+
+        <div class="other-btn">
+            <button class="back-button" onclick="goBack()">Back to Menu</button>
+            <button class="home-button" onclick="goHome()">Home</button>
+        </div>
+
+        <!-- Show Message -->
+        <div class="show-msg">
+            <p id="messageArea"></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Inventory Management &copy; 2024</p>
+    </footer>
+
+    <script>
+
+        const LOCAL_STORAGE_INVENTORY_KEY = "inventory";
+
+        function loadInventory() {
+            const inventoryData = localStorage.getItem(LOCAL_STORAGE_INVENTORY_KEY);
+            return inventoryData ? JSON.parse(inventoryData) : [];
+        }
+        function populateItemSelect() {
+            const inventory = loadInventory();
+            const itemSelect = document.getElementById("itemSelect");
+            itemSelect.innerHTML = "<option value=''>Select an item</option>";
+
+            if (inventory.length === 0) {
+                alert("No inventory items found. Please add items first.");
+                return;
+            }
+
+            inventory.forEach((item) => {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = `${item.id} - ${item.name}`;
+                itemSelect.appendChild(option);
+            });
+        }
+
+        function updatePrice() {
+            const inventory = loadInventory();
+            const itemSelect = document.getElementById("itemSelect");
+            const selectedId = itemSelect.value;
+            const itemPriceInput = document.getElementById("itemPrice");
+
+            if (selectedId) {
+                const selectedItem = inventory.find((item) => item.id === selectedId);
+                if (selectedItem) {
+                    itemPriceInput.value = selectedItem.price.toFixed(2);
+                }
+            } else {
+                itemPriceInput.value = "";
+            }
+        }
+
+        document.getElementById("generateBillButton").addEventListener("click", function () {
+            const inventory = loadInventory();
+            const itemSelect = document.getElementById("itemSelect");
+            const selectedId = itemSelect.value;
+            const quantity = document.getElementById("itemQuantity").value;
+
+            const messageElement = document.getElementById("messageArea");
+
+            if (!selectedId || !quantity) {
+                messageElement.style.color = "red";
+                messageElement.textContent = "Please select an item and enter a quantity.";
+                return;
+            }
+
+            const selectedItem = inventory.find((item) => item.id === selectedId);
+
+            if (!selectedItem) {
+                messageElement.style.color = "red";
+                messageElement.textContent = "Selected item not found in inventory.";
+                return;
+            }
+
+            const total = selectedItem.price * quantity;
+
+            document.getElementById("invoiceItem").textContent = selectedItem.name;
+            document.getElementById("invoiceDescription").textContent = selectedItem.description;
+            document.getElementById("invoiceQuantity").textContent = quantity;
+            document.getElementById("invoiceTotal").textContent = total.toFixed(2);
+            document.getElementById("invoice").style.display = "block";
+
+            // Hide the Generate Bill button
+            document.getElementById("generateBillButton").style.display = "none";
+
+            // Display a success message
+            messageElement.style.color = "green";
+            messageElement.textContent = "Invoice generated successfully!";
+        });
+
+
+        document.addEventListener("DOMContentLoaded", populateItemSelect);
+
+        function printInvoice() {
+            const invoice = document.getElementById("invoice");
+            const messageElement = document.getElementById("messageArea");
+
+            if (!invoice.style.display || invoice.style.display === "none") {
+                messageElement.style.color = "red";
+                messageElement.textContent = "Please generate an invoice before printing.";
+                return;
+            }
+
+            // Display the success message immediately
+            messageElement.style.color = "green";
+            messageElement.textContent = "Invoice printed successfully!";
+
+            // Allow the success message to render before printing
+            setTimeout(() => {
+                // Create a hidden container for the invoice
+                const printContainer = document.createElement("div");
+                printContainer.id = "printContainer";
+                printContainer.style.display = "none";
+
+                // Append the custom-designed HTML for the invoice
+                printContainer.innerHTML = `
+                    <div style="font-family: Arial, sans-serif; margin: 20px; color: #333;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h1 style="margin: 0; color: #007BFF;">Invoice</h1>
+                            <p>Generated on: ${new Date().toLocaleString()}</p>
+                        </div>
+                        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
+                            ${invoice.innerHTML}
+                        </div>
+                        <div style="margin-top: 20px; text-align: center; font-size: 0.9em; color: #666;">
+                            <p>Thank you for your business!</p>
+                        </div>
+                    </div>
+                `;
+
+                // Add the container to the body
+                document.body.appendChild(printContainer);
+
+                // Temporarily show the container for printing
+                printContainer.style.display = "block";
+
+                // Print the content of the container
+                const originalContent = document.body.innerHTML; // Save the current page content
+                document.body.innerHTML = printContainer.outerHTML; // Replace with the container's content
+                window.print(); // Trigger the print dialog
+                document.body.innerHTML = originalContent; // Restore the original content
+
+                // Cleanup: Remove the hidden container
+                document.getElementById("printContainer").remove();
+            }, 100); // Small delay to allow the success message to render
+        }
+
+        function shareInvoice() {
+            const invoice = document.getElementById("invoice");
+            const messageElement = document.getElementById("messageArea");
+
+            if (!invoice.style.display || invoice.style.display === "none") {
+                messageElement.style.color = "red";
+                messageElement.textContent = "Please generate an invoice before sharing.";
+                return;
+            }
+
+            // Convert the invoice HTML to plain text
+            const invoiceContent = invoice.innerText || "Invoice Details";
+
+            // Check if the Web Share API is supported
+            if (navigator.share) {
+                navigator.share({
+                    title: "Invoice",
+                    text: `Here is your invoice:\n\n${invoiceContent}`,
+                    url: window.location.href, // Optionally include a URL
+                })
+                    .then(() => console.log("Invoice shared successfully!"))
+                    .catch((error) => console.error("Error sharing invoice:", error));
+            } else {
+                alert("Sharing is not supported on this device.");
+            }
+
+            // Display a success message
+            messageElement.style.color = "green";
+            messageElement.textContent = "Invoice shared successfully!";
+        }
+
+        function goBack() {
+            window.location.href = "showinventory.html"
+        }
+
+        function goHome() {
+            window.location.href = "index.html";
+        }
+
+    </script>
+</body>
+
+</html>

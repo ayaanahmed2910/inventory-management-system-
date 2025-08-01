@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(background.jpg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #28a745;
+        }
+
+        .order-details {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        .button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .button:hover {
+            background-color: #0069d9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Thank You for Your Purchase!</h1>
+        <p>Your order has been successfully completed. Below are the details of your purchase:</p>
+
+        <div class="order-details">
+            <h2>Order Summary</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody id="order-items">
+                    <!-- Recent order items will be dynamically inserted here -->
+                </tbody>
+            </table>
+            <div class="total">Total: $0.00</div>
+        </div>
+
+        <div>
+            <a href="history.html" class="button">View Order History</a>
+            <a href="index.html" class="button">Return to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const LOCAL_STORAGE_ORDERS_KEY = "orders";
+
+        // Fetch the most recent order from local storage
+        function getRecentOrder() {
+            const orders = JSON.parse(localStorage.getItem(LOCAL_STORAGE_ORDERS_KEY) || "[]");
+            return orders.length > 0 ? orders[orders.length - 1] : null;
+        }
+
+        // Render the recent order details
+        function renderRecentOrder() {
+            const recentOrder = getRecentOrder();
+            const orderItemsContainer = document.getElementById("order-items");
+            const totalContainer = document.querySelector(".total");
+
+            if (!recentOrder) {
+                orderItemsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center;">No recent orders found.</td>
+                    </tr>
+                `;
+                totalContainer.textContent = "Total: $0.00";
+                return;
+            }
+
+            orderItemsContainer.innerHTML = ""; // Clear existing rows
+            let total = 0;
+
+            recentOrder.items.forEach(item => {
+                const price = parseFloat(item.price) || 0;
+                const subtotal = price * item.quantity;
+                total += subtotal;
+
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${item.itemName}</td>
+                    <td>${price.toFixed(2)}</td>
+                    <td>${item.quantity}</td>
+                    <td>${subtotal.toFixed(2)}</td>
+                `;
+                orderItemsContainer.appendChild(row);
+            });
+
+            totalContainer.textContent = `Total: $${total.toFixed(2)}`;
+        }
+
+        // Initialize the page on load
+        document.addEventListener("DOMContentLoaded", renderRecentOrder);
+    </script>
+</body>
+
+</html>

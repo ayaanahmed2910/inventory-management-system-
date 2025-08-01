@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-image: url(background.jpg);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #999;
+            border: solid #9aa4fd;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #bc42e1;
+        }
+
+        ::-webkit-scrollbar-thumb:vertical {
+            border-width: 6px 4px;
+        }
+
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 6px 5px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .home-btn {
+            margin-top: -3px;
+            position: relative;
+            float: left;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .container {
+            padding: 20px;
+            margin-top: 50px;
+            margin-bottom: 60px;
+            overflow-y: auto;
+            height: calc(100vh - 180px);
+        }
+
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stock-table th,
+        .stock-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .stock-table th {
+            background-color: #333;
+            color: white;
+        }
+
+        .stock-table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .stock-table td {
+            color: #333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            /* padding: 8px 12px; */
+            /* border: none; */
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-stock-btn {
+            background-color: #007BFF;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        /* Form for adding new stock */
+        .add-stock-form {
+            display: none;
+            /* Hidden by default */
+            margin-bottom: 20px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 768px) {
+
+            .stock-table th,
+            .stock-table td {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .btn {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            .add-stock-btn {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <!-- Home Button -->
+        <a href="index.html" class="btn btn-outline-secondary home-btn"><span class="material-icons">home</span></a>
+        <h1>Stock Records</h1>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Add New Stock Button -->
+        <button class="add-stock-btn" onclick="toggleForm()">Add New Stock</button>
+
+        <!-- Add/Edit Stock Form -->
+        <div id="addStockForm" class="add-stock-form">
+            <h3 id="form-title">Add New Stock</h3>
+            <div class="form-group">
+                <label for="itemName">Item Name:</label>
+                <input type="text" id="itemName" required>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Quantity:</label>
+                <input type="number" id="quantity" required>
+            </div>
+            <div class="form-group">
+                <label for="price">Price (Per Unit):</label>
+                <input type="number" id="price" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Category:</label>
+                <select id="category" required>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Apparel">Apparel</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Stationary">Stationary</option>
+                </select>
+            </div>
+            <button class="add-stock-btn" id="formSubmitBtn" onclick="submitForm()">Add Stock</button>
+        </div>
+
+        <!-- Stock Table -->
+        <table class="stock-table" id="stockTable">
+            <thead>
+                <tr>
+                    <th>Stock Id</th>
+                    <th>Item Name</th>
+                    <th>Stock Quantity</th>
+                    <th>Price (Per Unit)</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Dynamic content will be populated here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Inventory Management &copy; 2024</p>
+    </footer>
+
+    <script>
+        const LOCAL_STORAGE_KEY = "stocks";
+        const CATEGORY_COUNTER_KEY = "categoryCounters";
+
+        // Initialize category counters in local storage
+        function initializeCategoryCounters() {
+            if (!localStorage.getItem(CATEGORY_COUNTER_KEY)) {
+                const counters = { ELC: 0, APL: 0, GRS: 0, STN: 0 };
+                localStorage.setItem(CATEGORY_COUNTER_KEY, JSON.stringify(counters));
+            }
+        }
+
+        // Generate unique ID for a new stock item
+        function generateUniqueId(category) {
+            const counters = JSON.parse(localStorage.getItem(CATEGORY_COUNTER_KEY)) || { ELC: 0, APL: 0, GRS: 0, STN: 0 };
+
+            let prefix;
+            switch (category) {
+                case "Electronics":
+                    prefix = "ELC";
+                    break;
+                case "Apparel":
+                    prefix = "APL";
+                    break;
+                case "Groceries":
+                    prefix = "GRS";
+                    break;
+                case "Stationary":
+                    prefix = "STN";
+                    break;
+                default:
+                    console.error("Invalid category:", category);
+                    return null;
+            }
+
+            // Increment counter for the category and save back to local storage
+            counters[prefix]++;
+            localStorage.setItem(CATEGORY_COUNTER_KEY, JSON.stringify(counters));
+
+            // Return the generated unique ID
+            return `${prefix}${String(counters[prefix]).padStart(3, "0")}`;
+        }
+
+        // Add or update stock in local storage
+        function submitForm() {
+            const itemName = document.getElementById("itemName").value.trim();
+            const quantity = document.getElementById("quantity").value.trim();
+            const price = document.getElementById("price").value.trim();
+            const category = document.getElementById("category").value;
+
+            if (!itemName || !quantity || !price || !category) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            const stocks = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+
+            if (editingRow !== null) {
+                const stockId = editingRow.getAttribute("data-id");
+                const index = stocks.findIndex(stock => stock.id === stockId);
+
+                if (index >= 0) {
+                    stocks[index] = { id: stockId, itemName, quantity, price, category };
+                }
+            } else {
+                const uniqueId = generateUniqueId(category);
+                stocks.push({ id: uniqueId, itemName, quantity, price, category });
+            }
+
+            saveStocksToLocalStorage(stocks);
+            refreshTable();
+            resetForm();
+            toggleForm();
+        }
+
+        // Refresh stock table
+        function refreshTable() {
+            const tableBody = document.getElementById("stockTable").getElementsByTagName("tbody")[0];
+            tableBody.innerHTML = "";
+
+            const stocks = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+            stocks.forEach(stock => {
+                const newRow = document.createElement("tr");
+                newRow.setAttribute("data-id", stock.id);
+
+                newRow.innerHTML = `
+                <td>${stock.id}</td>
+                <td>${stock.itemName}</td>
+                <td>${stock.quantity}</td>
+                <td>${stock.price}-INR</td>
+                <td>${stock.category}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline-success" onclick="editStock(this)">Edit</button>
+                        <button class="btn btn-outline-danger" onclick="deleteStock(this)">Delete</button>
+                    </div>
+                </td>
+            `;
+                tableBody.appendChild(newRow);
+            });
+        }
+
+        // Delete stock
+        function deleteStock(button) {
+            const row = button.closest("tr");
+            const stockId = row.getAttribute("data-id");
+
+            const stocks = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+            const updatedStocks = stocks.filter(stock => stock.id !== stockId);
+
+            saveStocksToLocalStorage(updatedStocks);
+            refreshTable();
+        }
+
+        // Edit stock
+        function editStock(button) {
+            editingRow = button.closest("tr");
+            const stockId = editingRow.getAttribute("data-id");
+
+            const stocks = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+            const stock = stocks.find(stock => stock.id === stockId);
+
+            if (!stock) {
+                console.error("Stock not found for ID:", stockId);
+                return;
+            }
+
+            document.getElementById("itemName").value = stock.itemName;
+            document.getElementById("quantity").value = stock.quantity;
+            document.getElementById("price").value = stock.price;
+            document.getElementById("category").value = stock.category;
+
+            document.getElementById("form-title").textContent = "Edit Stock";
+            document.getElementById("formSubmitBtn").textContent = "Update Stock";
+            toggleForm();
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById("itemName").value = "";
+            document.getElementById("quantity").value = "";
+            document.getElementById("price").value = "";
+            document.getElementById("category").value = "";
+            document.getElementById("form-title").textContent = "Add New Stock";
+            document.getElementById("formSubmitBtn").textContent = "Add Stock";
+            editingRow = null;
+        }
+
+        // Toggle form visibility
+        function toggleForm() {
+            const form = document.getElementById("addStockForm");
+            form.style.display = form.style.display === "none" || form.style.display === "" ? "block" : "none";
+        }
+
+        // Save stocks to local storage
+        function saveStocksToLocalStorage(stocks) {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(stocks));
+        }
+
+        // Initialize page
+        document.addEventListener("DOMContentLoaded", () => {
+            initializeCategoryCounters();
+            refreshTable();
+        });
+
+        let editingRow = null;
+    </script>
+</body>
+
+</html>

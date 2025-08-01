@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(background.jpg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        .container {
+            flex: 1;
+            padding: 20px;
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .button {
+            margin-left: 35px;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+
+        .button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .view-button {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .edit-button {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .delete-button {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .button:hover {
+            opacity: 0.9;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Inventory List</h1>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <h2>All Inventory Items</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Price (INR)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+                <!-- Inventory items will be populated here -->
+            </tbody>
+        </table>
+
+        <!-- Back Button -->
+        <a href="Createinventory.html"><button class="back-button">Back to Menu</button></a>
+        <a href="index.html"><button class="button">Home</button></a>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Inventory Management &copy; 2024</p>
+    </footer>
+
+    <script>
+        const LOCAL_STORAGE_INVENTORY_KEY = "inventory";
+
+        // Load inventory from local storage
+        function loadInventory() {
+            const inventoryData = localStorage.getItem(LOCAL_STORAGE_INVENTORY_KEY);
+            return inventoryData ? JSON.parse(inventoryData) : [];
+        }
+
+        // Save inventory to local storage
+        function saveInventory(inventory) {
+            localStorage.setItem(LOCAL_STORAGE_INVENTORY_KEY, JSON.stringify(inventory));
+        }
+
+        // Populate the inventory table
+        function populateInventoryTable() {
+            const tableBody = document.getElementById("inventoryTableBody");
+            tableBody.innerHTML = ""; // Clear existing rows
+
+            const inventory = loadInventory();
+
+            inventory.forEach((item, index) => {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.description}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.price.toFixed(2)}</td>
+                    <td>
+                        <button class="button view-button" onclick="viewItem(${index})">View</button>
+                        <button class="button edit-button" onclick="editItem(${index})">Edit</button>
+                        <button class="button delete-button" onclick="deleteItem(${index})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Function to view item details
+        function viewItem(index) {
+            const inventory = loadInventory();
+            const item = inventory[index];
+            alert(`Viewing Item:\n\nID: ${item.id}\nName: ${item.name}\nDescription: ${item.description}\nQuantity: ${item.quantity}\nPrice: INR${item.price.toFixed(2)}`);
+        }
+
+        // Function to edit item (redirects to the update page)
+        function editItem(index) {
+            const inventory = loadInventory();
+            const itemId = inventory[index].id; // Get the unique item ID
+            window.location.href = `updateinventory.html?id=${itemId}`; // Redirect with ID as a query parameter
+        }
+
+        // Function to delete an item
+        function deleteItem(index) {
+            if (confirm("Are you sure you want to delete this item?")) {
+                const inventory = loadInventory();
+                inventory.splice(index, 1); // Remove the item from the array
+                saveInventory(inventory);
+                populateInventoryTable(); // Refresh the table
+                alert("Item deleted successfully!");
+            }
+        }
+
+        // Populate the inventory table on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            populateInventoryTable();
+        });
+    </script>
+</body>
+
+</html>

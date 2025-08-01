@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.inventorymanagement.com</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 400px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .toggle-form {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .toggle-form a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+    <script>
+        // Initialize local storage if needed
+        function initializeLocalStorage() {
+            if (!localStorage.getItem('users')) {
+                localStorage.setItem('users', JSON.stringify([]));
+            }
+        }
+
+        // Generate a unique user ID
+        function generateUserId() {
+            // Retrieve the last generated user ID from local storage
+            const lastId = localStorage.getItem('lastUserId') || 'User000';
+
+            // Extract the numeric part and increment it
+            const idNumber = parseInt(lastId.replace('User', '')) + 1;
+
+            // Format the new ID with leading zeros
+            const newId = `User${String(idNumber).padStart(3, '0')}`;
+
+            // Store the new ID as the last ID in local storage
+            localStorage.setItem('lastUserId', newId);
+
+            return newId;
+        }
+
+        // Register a new user
+        function register() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const mobile = document.getElementById('register-mobile').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const confirmPassword = document.getElementById('confirm-password').value.trim();
+            const errorElement = document.getElementById('registerError');
+
+            errorElement.textContent = ''; // Clear previous errors
+
+            if (!name || !email || !mobile || !password || !confirmPassword) {
+                errorElement.textContent = 'All fields are required.';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorElement.textContent = 'Passwords do not match.';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            if (users.some(user => user.email === email || user.mobile === mobile)) {
+                errorElement.textContent = 'Email or Mobile Number is already registered.';
+                return;
+            }
+
+            const userId = generateUserId();
+            users.push({ id: userId, name, email, mobile, password });
+            localStorage.setItem('users', JSON.stringify(users));
+            errorElement.textContent = 'Registration successful! You can now login.';
+        }
+
+        // Login a user
+        function login() {
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errorElement = document.getElementById('loginError');
+
+            errorElement.textContent = ''; // Clear previous errors
+
+            if (!identifier || !password) {
+                errorElement.textContent = 'All fields are required.';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(user =>
+                (user.email === identifier || user.mobile === identifier) && user.password === password
+            );
+
+            if (user) {
+                localStorage.setItem('loggedInUser', user.email); // Store logged-in user email
+                localStorage.setItem('loggedInUser', user.mobile); // Store logged-in user mobile
+                window.location.href = 'index.html'; // Redirect on successful login
+            } else {
+                errorElement.textContent = 'Invalid credentials.';
+            }
+        }
+
+        // Initialize local storage on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeLocalStorage();
+        });
+
+        // Toggle between login and register forms
+        // Attach event listeners after the DOM has loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get the anchor elements by their IDs
+            const registerLink = document.getElementById('register');
+            const loginLink = document.getElementById('login');
+
+            // Attach event listeners to the links
+            registerLink.addEventListener('click', (event) => {
+                event.preventDefault(); // Prevent the default anchor behavior
+                toggleForm(registerLink.id); // Pass 'register' as the clicked ID
+            });
+
+            loginLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                toggleForm(loginLink.id); // Pass 'login' as the clicked ID
+            });
+        });
+
+        // The toggleForm function
+        function toggleForm(clickedId) {
+            if (clickedId === 'register') {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('register-form').style.display = 'block';
+            } else if (clickedId === 'login') {
+                document.getElementById('login-form').style.display = 'block';
+                document.getElementById('register-form').style.display = 'none';
+            }
+        }
+
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="login-form">
+            <h2 class="form-title">Login</h2>
+            <div class="form-group">
+                <label for="login-identifier">Email or Mobile</label>
+                <input type="text" id="login-identifier" placeholder="Enter your email or mobile" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" placeholder="Enter your password" required>
+            </div>
+            <button type="button" class="btn" onclick="login()">Login</button>
+            <p id="loginError" class="error"></p>
+            <div class="toggle-form">
+                Don't have an account? <a href="#" id="register">Register here</a>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" style="display:none;">
+            <h2 class="form-title">Register</h2>
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="register-mobile">Mobile</label>
+                <input type="tel" id="register-mobile" placeholder="Enter your mobile number" required>
+            </div>
+            <div class="form-group">
+                <label for="register-password">Password</label>
+                <input type="password" id="register-password" placeholder="Enter your password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm-password">Confirm Password</label>
+                <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+            </div>
+            <button type="button" class="btn" onclick="register()">Register</button>
+            <p id="registerError" class="error"></p>
+            <div class="toggle-form">
+                Already have an account? <a href="#" id="login">Login here</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
